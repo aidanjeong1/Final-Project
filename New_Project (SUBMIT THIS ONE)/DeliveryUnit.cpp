@@ -67,12 +67,12 @@ bool DeliveryUnit::setBattery(double b) {
     return false;
     }
 bool DeliveryUnit::setMaxPayload(double p) { 
-    if (p > 0)
+    if (p > 0.0 && p <= MAX_PAYLOAD_LIMIT)
     {
         maxPayload = p;
         return true;
     }
-    cout << "Max payload must be greater than 0." << endl;
+    cout << "Max payload must be greater than 0 and less than (or equal to) " << MAX_PAYLOAD_LIMIT << "." << endl;
      
     return false; 
 }
@@ -126,7 +126,7 @@ void DeliveryUnit::completeDelivery(int x, int y, double weight)
     battery -= batteryNeeded(x, y, weight);
     position[0] = x;
     position[1] = y;
-    status = "DELIVERING";
+    status = (battery < LOW_BATTERY) ? "CHARGING" : "IDLE";
     deliveriesCompleted++;
 }
 

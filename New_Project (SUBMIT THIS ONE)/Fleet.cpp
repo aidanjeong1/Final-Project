@@ -87,30 +87,34 @@ DeliveryUnit* Fleet::findQuiet(int id) const
 
 DeliveryUnit* Fleet::findByID(int id) const
 {
-    // TODO: one comparison per node examined; stop at the first larger ID; print the count
-    int count(0);
-    UnitNode* walk = head;
-    while (walk != nullptr && walk->unit->getID() <= id) {
-        if (walk->unit->getID() == id) {
-            return walk->unit;
+    int comparisons = 0;
+    DeliveryUnit* result = nullptr;
+
+    for (const UnitNode* walk = head; walk != nullptr; walk = walk->next) {
+        comparisons++;
+        const int currentID = walk->unit->getID();
+
+        if (currentID == id) {
+            result = walk->unit;
+            break;
         }
-        count++;
-        walk = walk->next;
+
+        if (currentID > id) {
+            break;
+        }
     }
-    cout << "Count: " << count << endl;
-    return nullptr;
+
+    cout << "Linked list comparisons: " << comparisons << '\n';
+    return result;
 }
 
 DeliveryUnit* Fleet::searchTree(int id) const
 {
-    // TODO: index.search(...) and print the count
-    int comparisons(0);
-    if(index.search(id, comparisons)){
-        cout << "Comparisons: " << comparisons << endl;
-        return index.search(id, comparisons);
-    }
-    cout << "Search failed" << endl;
-    return nullptr;
+    int comparisons = 0;
+    DeliveryUnit* result = index.search(id, comparisons);
+
+    cout << "BST comparisons: " << comparisons << '\n';
+    return result;
 }
 
 int Fleet::getSize() const { return count; }
