@@ -67,7 +67,6 @@ void loadFleet(Fleet& fleet, const string& filename)
     int x;
     int y;
     string status;
-    int deliveriesCompleted;
     while (fin >> typeCode >> name >> ID >> model >> battery >> maxPayload >> x >> y >> status) {
         DeliveryUnit* newDrone = nullptr;
         if(typeCode == 'H'){
