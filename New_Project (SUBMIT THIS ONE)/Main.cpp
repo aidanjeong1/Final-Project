@@ -18,26 +18,27 @@ using namespace std;
 const string LOG_FILE = "delivery_log.txt";
 
 // TODO: ask for a username and password until the pair is in users.txt; greet the user
-bool login(){
+bool login() 
+{
     ifstream fin("users.txt");
-    if(!(fin)){
+    if (!(fin)) {
         cout << "Unable to open file" << endl;
         return false;
     }
     string inputUser, fileUser;
     string inputPassword, filePassword;
-    while(true){
+    while (true) {
         cout << "Input Username: ";
-        if(!(cin >> inputUser)){
+        if (!(cin >> inputUser)) {
             return false;
         }
         cout << "Input Password: ";
-        if(!(cin >> inputPassword)){
+        if (!(cin >> inputPassword)) {
             return false;
         }
         fin.clear();
         fin.seekg(0);
-        while(fin >> fileUser >> filePassword){
+        while (fin >> fileUser >> filePassword) {
             if (inputUser == fileUser && inputPassword == filePassword) {
                 cout << "Welcome, " << inputUser << "!" << endl;
                 return true;
@@ -69,17 +70,17 @@ void loadFleet(Fleet& fleet, const string& filename)
     string status;
     while (fin >> typeCode >> name >> ID >> model >> battery >> maxPayload >> x >> y >> status) {
         DeliveryUnit* newDrone = nullptr;
-        if(typeCode == 'H'){
+        if (typeCode == 'H') {
             newDrone = new HeavyDrone(name, ID, model, battery, maxPayload, x, y, status);
         }
-        else if(typeCode == 'D'){
+        else if (typeCode == 'D') {
             newDrone = new Drone(name, ID, model, battery, maxPayload, x, y, status);
         }
         else {
             cout << "Unknown unit type: " << typeCode << '\n';
             continue;
         }
-        if(fleet.addUnit(newDrone)){
+        if (fleet.addUnit(newDrone)) {
             loaded++;
         };
     }
@@ -89,26 +90,26 @@ void loadFleet(Fleet& fleet, const string& filename)
 void showMenu()
 {
     cout << endl
-         << "===== SkyDrop Dispatch Center =====" << endl
-         << " 1. Display fleet (ID order)" << endl
-         << " 2. Display ID tree (traversals and height)" << endl
-         << " 3. Search by ID (linked list and tree)" << endl
-         << " 4. Add a unit" << endl
-         << " 5. Remove a unit" << endl
-         << " 6. Find nearest available unit" << endl
-         << " 7. Load orders into the pending queue" << endl
-         << " 8. Process pending orders" << endl
-         << " 9. Undo last dispatch" << endl
-         << "10. Recharge all charging units" << endl
-         << "11. Retry failed orders" << endl
-         << "12. Fleet status summary" << endl
-         << "13. Write fleet to file" << endl
-         << " 0. Quit" << endl;
+        << "===== SkyDrop Dispatch Center =====" << endl
+        << " 1. Display fleet (ID order)" << endl
+        << " 2. Display ID tree (traversals and height)" << endl
+        << " 3. Search by ID (linked list and tree)" << endl
+        << " 4. Add a unit" << endl
+        << " 5. Remove a unit" << endl
+        << " 6. Find nearest available unit" << endl
+        << " 7. Load orders into the pending queue" << endl
+        << " 8. Process pending orders" << endl
+        << " 9. Undo last dispatch" << endl
+        << "10. Recharge all charging units" << endl
+        << "11. Retry failed orders" << endl
+        << "12. Fleet status summary" << endl
+        << "13. Write fleet to file" << endl
+        << " 0. Quit" << endl;
 }
 
 int main()
 {
-    if (!login()){
+    if (!login()) {
         return 0;
     }
     Fleet fleet;
@@ -131,7 +132,7 @@ int main()
             continue;
         }
 
-        switch (choice){
+        switch (choice) {
         case 1:
             fleet.displayAll();
             break;
@@ -149,7 +150,8 @@ int main()
 
                 if (listResult != nullptr) {
                     listResult->display();
-                } else {
+                }
+                else {
                     cout << "Unit not found.\n";
                 }
             }
@@ -163,18 +165,42 @@ int main()
             double battery, maxPayload;
 
             cout << "Enter type (D/H), name, ID, model, battery, "
-                    "max payload, x, y, and status:\n";
+                "max payload, x, y, and status:\n";
 
             if (!(cin >> typeCode >> name >> id >> model >> battery >> maxPayload >> x >> y >> status)) {
                 break;
             }
 
             DeliveryUnit* unit = nullptr;
+            if (!(battery >= 0.0 && battery <= 100.0)) {
+                cout << "Battery must be between 0 and 100. Try again";
+                break;
+            }
+            if (!(id > 0)) {
+                cout << "ID must be greater than 0. Try again";
+                break;
+            }
+            if (!(maxPayload > 0 && maxPayload <= 25)) {
+                cout << "maxPayload must be greater than 0. Try again";
+                break;
+            }
+            if (status != "IDLE" && status !=  "CHARGING" && status !=  "MAINTENANCE") {
+                cout << "Invalid Status. Try again";
+                break;
+            }
             if (typeCode == 'D') {
                 unit = new Drone(name, id, model, battery, maxPayload, x, y, status);
-            } 
+                if (model != "Kestrel" && model !=  "Condor" && model != "Falcon") {
+                    cout << "Invalid Model. Try again";
+                    break;
+                }
+            }
             else if (typeCode == 'H') {
                 unit = new HeavyDrone(name, id, model, battery, maxPayload, x, y, status);
+                if (model != "Hauler") {
+                    cout << "Invalid Model. Try again";
+                    break;
+                }
             }
             else {
                 cout << "Invalid unit type. Enter D or H.\n";
@@ -251,7 +277,7 @@ int main()
 
         default:
             cout << "Invalid option.\n";
-            break;  
+            break;
         }
     }
     return 0;   // the Fleet destructor frees everything here
